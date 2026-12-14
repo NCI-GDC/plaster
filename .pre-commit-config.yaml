@@ -7,6 +7,7 @@ repos:
     hooks:
       - id: check-json
       - id: check-toml
+        exclude: uv.lock
       - id: check-yaml
         exclude: ^\.gitlab-ci.yml
       - id: end-of-file-fixer
@@ -29,17 +30,17 @@ repos:
         exclude: .(py|yaml|yml|tsv)$
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.0
+    rev: v0.17.7
     hooks:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
   - repo: https://github.com/PyCQA/bandit
-    rev: 1.9.3
+    rev: 1.9.4
     hooks:
       - id: bandit
-        args: [--skip, 'B101,B106,B303,B324,B404,B405,B607,B603', --exclude, 
-              tests, --exclude, examples/tests]
+        args: [--skip, 'B101,B106,B303,B324,B404,B405,B607,B603', --exclude, tests,
+          --exclude, examples/tests]
   - repo: https://github.com/qiaouchicago/markdown-toc
     rev: 0.1.0
     hooks:
@@ -53,12 +54,13 @@ repos:
         args: [--wrap, '88']
         exclude: '^README\.md$'
   - repo: https://github.com/pappasam/toml-sort
-    rev: v0.24.3
+    rev: v0.26.0
     hooks:
       - id: toml-sort
         args: [--in-place]
+        exclude: uv.lock
   - repo: https://github.com/jumanjihouse/pre-commit-hook-yamlfmt
-    rev: 0.2.1
+    rev: 0.2.3
     hooks:
       - id: yamlfmt
         args: [--mapping, "2", --sequence, "4", --offset, "2", --width, "80", "--preserve-quotes"]
