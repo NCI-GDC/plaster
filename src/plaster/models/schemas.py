@@ -1,3 +1,5 @@
+"""A module for loading and managing schemas in a dictionary."""
+
 import dataclasses
 import itertools
 import logging
@@ -44,6 +46,15 @@ class Association:
 
 
 def _extract_association(src: str, links: Iterable[Link]) -> Iterator[Association]:
+    """Extracts all associations from the given links.
+
+    Args:
+        src: The source label for all the associations expressed by the given links.
+        links: The links as defined in the dictionary.
+
+    Yields:
+        All associations expressed by the given links.
+    """
     for link in links:
         if "name" in link:
             dst = link["target_type"]
@@ -58,7 +69,17 @@ def _extract_association(src: str, links: Iterable[Link]) -> Iterator[Associatio
 
 
 class Dictionary:
+    """A wrapper around the dictionary which will be converted to data objects."""
+
     def __init__(self, dictionary: dict[str, dict[str, Any]], name: str, version: str) -> None:
+        """Initializes the dictionary.
+
+        Args:
+            dictionary: The raw dictionary data as loaded from the json schema files defining
+                it.
+            name: The name associated with the dictionary.
+            version: The version associated with the dictionary data.
+        """
         self._associations = frozenset(
             itertools.chain.from_iterable(
                 _extract_association(label, schema.get("links", ()))
@@ -92,6 +113,15 @@ class Dictionary:
 
 
 def _load_schema(data: bytes) -> Mapping[str, Any]:
+    """Loads a schema from the data in a dictionary file.
+
+    NOTE: This converts all $ref tags to have a standard value of a string vs the list which
+    we currently use in the dictionary.
+
+    Returns:
+        A mapping which contains the loaded dictionary schema.
+    """
+
     def refs_to_str(item: Mapping[str, Any]) -> Mapping[str, Any]:
         copy = {}
         for key, value in item.items():
@@ -109,6 +139,17 @@ def _load_schema(data: bytes) -> Mapping[str, Any]:
 
 
 def load_dictionary(path: pathlib.Path, name: str, version: str) -> Dictionary:
+    """Loads the dictionary from the given path.
+
+    Args:
+        path: The path where the yaml files containing the json schemas for the dictionary
+            can be found.
+        name: The name associated with the dictionary.
+        version: The version associated with the files in the path.
+
+    Returns:
+        A dictionary object of the loaded schemas.
+    """
     raw_schemas = {f.name: _load_schema(f.read_bytes()) for f in path.glob("*.yaml")}
     schemas = (
         jsonref.replace_refs(
