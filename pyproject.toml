@@ -46,9 +46,6 @@ dependencies = [
 ]
 dynamic = ["version"]
 
-[project.optional-dependencies]
-docs = ["sphinx", "sphinx_rtd_theme", "sphinxcontrib-httpdomain"]
-
 [project.scripts]
 plaster = "plaster.cli:app"
 
@@ -127,4 +124,4 @@ commands = [
 [[tool.uv.index]]
 default = true
 name = "nexus"
-url = "https://nexus.osdc.io/repository/pypi-gdc-releases/simple"
+url = "https://nexus.osdc.io/repository/pypi-all/simple"
