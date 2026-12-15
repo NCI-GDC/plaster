@@ -1,11 +1,12 @@
 import logging
 import os
+import pathlib
 import sys
 
 import click
-import psqlgml
 
 from plaster import VERSION, config, generator
+from plaster.models import schemas
 
 logger: logging.Logger
 
@@ -54,22 +55,11 @@ def generate(
     if not profile_cfg:
         raise ValueError(f"Unrecognized profile {profile} entered")
     namespace = profile_cfg.get("namespace")
-
-    if profile_cfg.get("type", "local") == "local":
-        dictionary = psqlgml.load_local(
-            name=profile,
-            version=profile_cfg.get("version", "master"),
-            dictionary_location=profile_cfg["local_directory"],
-        )
-    else:
-        dictionary = psqlgml.load(
-            name=profile,
-            git_url=profile_cfg.get("url"),  # type: ignore
-            overwrite=profile_cfg.get("overwrite", False),
-            schema_path=profile_cfg.get("path", f"{profile}/schemas"),
-            version=profile_cfg.get("version", "master"),
-            is_tag=profile_cfg.get("is_git_tag", True),
-        )
+    dictionary = schemas.load_dictionary(
+        pathlib.Path(profile_cfg["local_directory"]),
+        name=profile,
+        version=profile_cfg.get("version", "master"),
+    )
 
     if dictionary is None:
         logger.error(f"Could not load dictionary for {profile_cfg}")
@@ -105,15 +95,15 @@ def generate(
 def generate_without_profile(
     dict_name: str,
     dict_version: str,
-    input_dir: str | None,
+    input_dir: str,
     output_dir: str,
     schema_dir: str | None,
     namespace: str | None,
 ) -> None:
-    dictionary = psqlgml.load_local(
+    dictionary = schemas.load_dictionary(
+        pathlib.Path(input_dir),
         name=dict_name,
         version=dict_version,
-        dictionary_location=input_dir,
     )
 
     if dictionary is None:

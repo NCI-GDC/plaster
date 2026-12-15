@@ -140,14 +140,11 @@ KeyError: b'refs/tags/2.6.3'
 
 ```
 
-Delete ~/.gml/ directory. It will force psqlgml to clone new version of gdcdictionary.
-
 # Associated Projects
 
 - biodictionary: https://github.com/NCI-GDC/biodictionary
 - gdcdatamodel: https://github.com/NCI-GDC/gdcdatamodel
 - gdcdictionary: https://github.com/NCI-GDC/gdcdictionary
-- psqlgml: https://github.com/NCI-GDC/psqlgml
 - psqlgraph: https://github.com/NCI-GDC/psqlgraph
 
 # Repo Visualizer

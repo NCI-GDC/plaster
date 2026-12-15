@@ -1,9 +1,9 @@
-import psqlgml
 import pytest
+
+from plaster.models import schemas
 
 pytestmark = pytest.mark.slow
 
 
-def test_dictionary_loading(test_dict: psqlgml.Dictionary) -> None:
-    assert test_dict.schema
-    assert len(test_dict.schema) == 81
+def test_dictionary_loading(test_dict: schemas.Dictionary) -> None:
+    assert len(tuple(test_dict.items())) == 81

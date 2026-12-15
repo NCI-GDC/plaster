@@ -10,7 +10,7 @@ log_file = "plaster.log"
 
 [profiles.dictionary]
 version = "0.1.0"
-local_directory = "tests/data"
+local_directory = "tests/data/dictionary/0.1.0"
 
 [profiles.dictionary_bad_location]
 version = "0.1.0"
@@ -18,5 +18,5 @@ local_directory = "bad_location"
 
 [profiles.version_dict]
 version = "0.1.0"
-local_directory = "tests/data"
+local_directory = "tests/data/version_dict/0.1.0"
 namespace = "version_dict"

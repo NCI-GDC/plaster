@@ -7,11 +7,10 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 import jinja2 as j
-import psqlgml
 import yaml
 
 from plaster import VERSION
-from plaster.models import edges, nodes
+from plaster.models import edges, nodes, schemas
 
 NOT_RELATED_CASES_CATEGORIES = {
     "administrative",
@@ -37,7 +36,7 @@ class ImportMeta(NamedTuple):
 
 
 def generate_edges(
-    associations: set[psqlgml.Association],
+    associations: frozenset[schemas.Association],
     node_metas: dict[str, nodes.NodeMetadata],
 ) -> Iterable[edges.EdgeMetadata]:
     """Read dictionary associations and generate metadata for edges.
@@ -85,7 +84,7 @@ def generate_relates_to_case_edges(
         ):
             continue
 
-        association = psqlgml.Association(
+        association = schemas.Association(
             src=label,
             dst="case",
             label="relates_to",
@@ -99,7 +98,7 @@ def generate_relates_to_case_edges(
 
 
 def process_dictionary_for_backrefs(
-    dic: psqlgml.Dictionary,
+    dic: schemas.Dictionary,
 ) -> dict[str, dict[str, nodes.BackRefMetadata]]:
     """Preprocess dictionary links to populate node class _pg_backrefs later.
 
@@ -111,14 +110,16 @@ def process_dictionary_for_backrefs(
     """
     backrefs_dict: dict[str, dict[str, nodes.BackRefMetadata]] = defaultdict(dict)
 
-    for assoc in dic.all_associations():
+    print(f"THIS: {dic is schemas.Dictionary}")
+
+    for assoc in dic.associations:
         if assoc.backref is None:
             continue
         backrefs_dict[assoc.dst][assoc.backref] = nodes.BackRefMetadata(assoc.name, assoc.src)
     return backrefs_dict
 
 
-def generate_nodes(dictionary: psqlgml.Dictionary) -> dict[str, nodes.NodeMetadata]:
+def generate_nodes(dictionary: schemas.Dictionary) -> dict[str, nodes.NodeMetadata]:
     """Read dictionary and generate metadata for nodes.
 
     Args:
@@ -132,12 +133,12 @@ def generate_nodes(dictionary: psqlgml.Dictionary) -> dict[str, nodes.NodeMetada
 
     node_metas: dict[str, nodes.NodeMetadata] = {}
 
-    for label, schema in dictionary.schema.items():
-        associations = {a.name for a in dictionary.associations(label)}
+    for label, schema in dictionary.items():
+        associations = {a.name for a in dictionary.associations_by_src(label)}
         meta = nodes.NodeMetadata(
             label=label,
             associations=associations,
-            schema=schema.raw,
+            schema=schema,
             backrefs_dict=backrefs_dict,
             dictionary_version=dictionary.version,
             plaster_version=plaster_version,
@@ -147,7 +148,7 @@ def generate_nodes(dictionary: psqlgml.Dictionary) -> dict[str, nodes.NodeMetada
 
 
 def generate(
-    dictionary: psqlgml.Dictionary,
+    dictionary: schemas.Dictionary,
     output_dir: str = OUTPUT_LOCATION,
     namespace: str | None = None,
 ) -> None:
@@ -169,7 +170,7 @@ def generate(
         render_and_write_file(node_meta, "node", output_dir, node_meta.label)
         import_metas.add(ImportMeta(package=node_meta.label, class_name=node_meta.class_name))
 
-    edges_meta_generator = generate_edges(dictionary.all_associations(), node_metas)
+    edges_meta_generator = generate_edges(dictionary.associations, node_metas)
     relates_to_case_edge_meta_generator = generate_relates_to_case_edges(node_metas)
 
     for edge_meta in itertools.chain(
@@ -245,15 +246,15 @@ def render_template(meta: Any, template_base_name: str) -> str:
     return rendered
 
 
-def write_partial_schema(dictionary: psqlgml.Dictionary, schema_dir: str) -> None:
+def write_partial_schema(dictionary: schemas.Dictionary, schema_dir: str) -> None:
     logger.info("dump partial schema")
-    partial_dictionary: dict[str, dict] = {"schema": {}, "version": dictionary.version}
+    partial_dictionary: dict[str, Any] = {"schema": {}, "version": dictionary.version}
 
-    for node_label, value in dictionary.schema.items():
+    for node_label, value in dictionary.items():
         partial_dictionary["schema"][node_label] = {
-            "links": value.links,
-            "properties": value.properties,
-            "required": value.required,
+            "links": value.get("links", []),
+            "properties": value.get("properties", {}),
+            "required": value.get("required", []),
         }
 
     os.makedirs(schema_dir, exist_ok=True)

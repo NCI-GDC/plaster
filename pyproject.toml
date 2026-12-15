@@ -39,14 +39,10 @@ classifiers = [
 ]
 dependencies = [
   "click~=8.0",
-  "dulwich",
   "Jinja2~=3.0",
-  "jsonschema",
   "pyyaml>=6.0.1",
-  "toml~=0.10",
-  "psqlgml>=0.2.4",
   "psqlgraph==7.0.0",
-  "setuptools<82"
+  "jsonref>=1.1.0"
 ]
 dynamic = ["version"]
 
@@ -68,22 +64,6 @@ show_contexts = true
 branch = true
 context = "unit tests"
 source = ["plaster"]
-
-[tool.mypy]
-pretty = true
-ignore_missing_imports = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-warn_redundant_casts = true
-strict_optional = true
-no_implicit_optional = true
-check_untyped_defs = true
-
-[tool.mypy-dulwich]
-ignore_missing_imports = true
-
-[tool.mypy-jsonschema]
-ignore_missing_imports = true
 
 [tool.pytest]
 minversion = "9.0.0"

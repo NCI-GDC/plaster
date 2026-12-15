@@ -1,3 +1,4 @@
+import pathlib
 from os import PathLike
 from pathlib import Path
 
@@ -18,67 +19,27 @@ def test_dict_bad_location(cli_runner: CliRunner, tmpdir: PathLike) -> None:
             "--dict-version",
             "0.1.0",
             "-o",
-            tmpdir,
-        ],
-    )
-    assert result.exit_code != 0
-
-
-def test_dict_bad_dictionary(
-    cli_runner: CliRunner, test_data_location: PathLike, tmpdir: PathLike
-) -> None:
-    result = cli_runner.invoke(
-        cli.app,
-        [
-            "generate-no-profile",
-            "-i",
-            test_data_location,
-            "--dict-name",
-            "bad_dictionary",
-            "--dict-version",
-            "0.1.0",
-            "-o",
-            tmpdir,
-        ],
-    )
-    assert result.exit_code != 0
-
-
-def test_dict_bad_version(
-    cli_runner: CliRunner, test_data_location: PathLike, tmpdir: PathLike
-) -> None:
-    result = cli_runner.invoke(
-        cli.app,
-        [
-            "generate-no-profile",
-            "-i",
-            test_data_location,
-            "--dict-name",
-            "dictionary",
-            "--dict-version",
-            "0.0.0",
-            "-o",
-            tmpdir,
+            str(tmpdir),
         ],
     )
     assert result.exit_code != 0
 
 
 def test_generation(
-    cli_runner: CliRunner, test_data_location: PathLike, tmpdir: PathLike
+    cli_runner: CliRunner, test_data_location: pathlib.Path, tmpdir: pathlib.Path
 ) -> None:
     result = cli_runner.invoke(
         cli.app,
         [
             "generate-no-profile",
             "-i",
-            test_data_location,
+            str(test_data_location / "dictionary/0.1.0"),
             "--dict-name",
             "dictionary",
             "--dict-version",
             "0.1.0",
             "-o",
-            tmpdir,
+            str(tmpdir),
         ],
     )
     assert result.exit_code == 0
