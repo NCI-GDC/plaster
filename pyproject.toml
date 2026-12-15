@@ -50,9 +50,6 @@ dependencies = [
 ]
 dynamic = ["version"]
 
-[project.optional-dependencies]
-docs = ["sphinx", "sphinx_rtd_theme", "sphinxcontrib-httpdomain"]
-
 [project.scripts]
 plaster = "plaster.cli:app"
 
@@ -68,22 +65,6 @@ show_contexts = true
 branch = true
 context = "unit tests"
 source = ["plaster"]
-
-[tool.mypy]
-pretty = true
-ignore_missing_imports = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-warn_redundant_casts = true
-strict_optional = true
-no_implicit_optional = true
-check_untyped_defs = true
-
-[tool.mypy-dulwich]
-ignore_missing_imports = true
-
-[tool.mypy-jsonschema]
-ignore_missing_imports = true
 
 [tool.pytest]
 minversion = "9.0.0"
@@ -147,4 +128,4 @@ commands = [
 [[tool.uv.index]]
 default = true
 name = "nexus"
-url = "https://nexus.osdc.io/repository/pypi-gdc-releases/simple"
+url = "https://nexus.osdc.io/repository/pypi-all/simple"
