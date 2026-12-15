@@ -42,6 +42,21 @@ dependencies = [
   "Jinja2~=3.0",
   "pyyaml>=6.0.1",
   "psqlgraph==7.0.0",
+  # jsonref is a stopgap measure until we standardize our $ref's in our json schemas.
+  # Currently, we use several non-standard features:
+  # - Our references are list values and they should only be strings. Thankfully, we
+  # never specify more than one and hence, they can easily be converted.
+  # - We expect reference value to be merged with their container but we use draft 4 for our
+  # schemas. Draft 4-7 state that $ref values should override any values that may be found
+  # in the container. Hence, we need to switch to draft 2019-09 or 2020-12 wherein the
+  # merge behavior becomes the standard.
+  #
+  # If the above issues are addressed, a more standard json schema library could be used for
+  # dereferencing our schemas. This said most libraries do not offer methods to dereference
+  # schemas which will continue to leave us in a bind :( The only library which I have found
+  # with current support for this feature is jsonschema-rs. However, its latest release
+  # (0.66.1) seems to have dropped support for dereferencing in place references like those
+  # found in our _definitions.yaml files e.g. "#/foreign_key_project".
   "jsonref>=1.1.0"
 ]
 dynamic = ["version"]
