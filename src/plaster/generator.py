@@ -110,8 +110,6 @@ def process_dictionary_for_backrefs(
     """
     backrefs_dict: dict[str, dict[str, nodes.BackRefMetadata]] = defaultdict(dict)
 
-    print(f"THIS: {dic is schemas.Dictionary}")
-
     for assoc in dic.associations:
         if assoc.backref is None:
             continue
