@@ -1,4 +1,7 @@
+import os
 import sys
+from collections.abc import Iterator
+from importlib import resources
 from types import ModuleType
 
 import psqlgml
@@ -6,6 +9,7 @@ import psqlgraph
 import pytest
 from click.testing import CliRunner
 from psqlgraph import ext
+from testcontainers import compose
 
 from plaster import cli
 from tests.integration import (
@@ -14,6 +18,21 @@ from tests.integration import (
     truncate_versioned_nodes_tables,
     utils,
 )
+
+
+@pytest.fixture(scope="session")
+def services() -> Iterator[None]:
+    if os.getenv("CI"):
+        yield
+        return
+
+    with (
+        resources.as_file(resources.files("tests.integration") / "docker") as docker_dir,
+        compose.DockerCompose(docker_dir, pull=True) as services,
+    ):
+        os.environ["PG_HOST"] = f"localhost:{services.get_service_port('postgres', 5432)}"
+
+        yield
 
 
 @pytest.fixture(scope="session")
@@ -50,7 +69,7 @@ def graph_classes(cli_runner: CliRunner, app_settings: str, tmpdir_factory) -> N
 
 
 @pytest.fixture
-def graph_driver(graph_classes: ModuleType) -> psqlgraph.PsqlGraphDriver:
+def graph_driver(services, graph_classes: ModuleType) -> Iterator[psqlgraph.PsqlGraphDriver]:
     g = utils.get_graph_driver(graph_classes.namespace)
     base = ext.get_orm_base(None)
     if graph_classes.namespace is not None:
