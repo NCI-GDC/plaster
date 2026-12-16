@@ -56,7 +56,7 @@ dependencies = [
   # schemas which will continue to leave us in a bind :( The only library which I have found
   # with current support for this feature is jsonschema-rs. However, its latest release
   # (0.66.1) seems to have dropped support for dereferencing in place references like those
-  # found in our _definitions.yaml files e.g. "#/foreign_key_project".
+  # found in our _definitions.yaml files e.g. "#/foreign_key_project". See: DEV-4639.
   "jsonref>=1.1.0"
 ]
 dynamic = ["version"]

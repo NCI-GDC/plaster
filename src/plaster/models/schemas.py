@@ -34,6 +34,7 @@ class Association:
         dst: label for destination node type
         label: label for this edge, eg member_of
         name: A unique name for the edge
+        backref: The name which is used by the dst node to refer to the related sources.
         is_reference: True if it is a backref
     """
 
