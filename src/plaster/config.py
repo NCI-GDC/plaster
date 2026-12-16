@@ -1,9 +1,9 @@
 import os
+import tomllib
 import uuid
 from logging.config import dictConfig
 from typing import Final, Literal, TypedDict, cast
 
-import toml
 import yaml
 
 DEFAULT_SETTINGS_FILE: Final[str] = "plaster.toml"
@@ -105,8 +105,8 @@ class PlasterConfig:
 def load_config(
     file_name: os.PathLike | str = DEFAULT_SETTINGS_FILE,
 ) -> PlasterConfig:
-    with open(file_name) as f:
-        raw_cfg = toml.load(f)
+    with open(file_name, "rb") as f:
+        raw_cfg = tomllib.load(f)
         cfg = PlasterConfig(cfg=cast(Config, raw_cfg))
         cfg.configure()
 

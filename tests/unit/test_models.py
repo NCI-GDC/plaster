@@ -1,12 +1,11 @@
 from os import PathLike
 from pathlib import Path
 
-import psqlgml
-
 from plaster import generator
+from plaster.models import schemas
 
 
-def test_source_file_generation(test_dictionary: psqlgml.Dictionary, tmpdir: PathLike) -> None:
+def test_source_file_generation(test_dictionary: schemas.Dictionary, tmpdir: PathLike) -> None:
     generator.generate(test_dictionary, str(tmpdir))
 
     assert Path(f"{tmpdir}/program.py").exists()

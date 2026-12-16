@@ -1,24 +1,26 @@
 from collections import namedtuple
+from collections.abc import Iterator
 from importlib import resources
 from types import ModuleType
 
-import psqlgml
 import psqlgraph
 import pytest
 import yaml
 from psqlgraph import ext, hydrator
 from tests.integration import tear_down_graph, utils
 
+from plaster.models import schemas
+
 
 @pytest.fixture(scope="module")
 def sample_data(
-    graph_classes_versioning: ModuleType, test_dictionary_versioning: psqlgml.Dictionary
+    graph_classes_versioning: ModuleType, test_dictionary_versioning: schemas.Dictionary
 ) -> list[psqlgraph.Node]:
     with resources.as_file(resources.files("tests").joinpath("data/sample.yaml")) as f:
         with open(f) as fp:
             graph = yaml.safe_load(fp)
 
-    raw_schemas = {key: value.raw for key, value in test_dictionary_versioning.schema.items()}
+    raw_schemas = {key: value for key, value in test_dictionary_versioning.items()}
     RawDictionary = namedtuple("RawDictionary", "schema")
     raw_dictionary = RawDictionary(schema=raw_schemas)
     f = hydrator.GraphFactory(graph_classes_versioning, raw_dictionary)
@@ -35,7 +37,7 @@ def sample_data(
 @pytest.fixture(scope="module")
 def graph_driver_versioning(
     graph_classes_versioning: ModuleType,
-) -> psqlgraph.PsqlGraphDriver:
+) -> Iterator[psqlgraph.PsqlGraphDriver]:
     g = utils.get_graph_driver(graph_classes_versioning.namespace)
     base = ext.get_orm_base(graph_classes_versioning.namespace)
     psqlgraph.create_all(g.engine, base=base)
@@ -68,7 +70,7 @@ def test_compute_tag(
 @pytest.fixture(scope="module")
 def create_samples(
     sample_data: list[psqlgraph.Node], graph_driver_versioning: ModuleType
-) -> None:
+) -> Iterator[None]:
     with graph_driver_versioning.session_scope() as s:
         version_2s = []
         for node in sample_data:

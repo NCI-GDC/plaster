@@ -1,18 +1,19 @@
+import pathlib
 import sys
 
-import psqlgml
 import pytest
 from click.testing import CliRunner
 
 from plaster import cli, config
+from plaster.models import schemas
 
 
 @pytest.fixture(scope="session")
 def test_dictionary_versioning(
-    plaster_config: config.PlasterConfig, test_data_location: str
-) -> psqlgml.Dictionary:
-    return psqlgml.load_local(
-        version="0.1.0", name="version_dict", dictionary_location=test_data_location
+    plaster_config: config.PlasterConfig, test_data_location: pathlib.Path
+) -> schemas.Dictionary:
+    return schemas.load_dictionary(
+        test_data_location / "version_dict/0.1.0", version="0.1.0", name="version_dict"
     )
 
 

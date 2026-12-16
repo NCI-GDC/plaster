@@ -3,8 +3,7 @@ import logging
 import sys
 from typing import NamedTuple
 
-import psqlgml
-
+from plaster.models import schemas
 from plaster.models.nodes import NodeMetadata
 
 logger = logging.getLogger(__name__)
@@ -54,7 +53,7 @@ def sentence_case(item: str) -> str:
 
 
 class EdgeMetadata(NamedTuple):
-    association: psqlgml.Association
+    association: schemas.Association
     src: NodeMetadata
     dst: NodeMetadata
 

@@ -1,13 +1,11 @@
 import logging
 from collections import OrderedDict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import (
     Any,
     Literal,
     NamedTuple,
 )
-
-import psqlgml
 
 from plaster import utils
 
@@ -110,7 +108,7 @@ class EdgeMetadata(NamedTuple):
 class NodeMetadata(NamedTuple):
     label: str
     associations: set[str]
-    schema: psqlgml.DictionarySchemaDict
+    schema: Mapping[str, Any]
     backrefs_dict: dict[str, dict[str, BackRefMetadata]]
     dictionary_version: str
     plaster_version: str

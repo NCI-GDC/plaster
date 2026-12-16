@@ -4,7 +4,6 @@ from collections.abc import Iterator
 from importlib import resources
 from types import ModuleType
 
-import psqlgml
 import psqlgraph
 import pytest
 from click.testing import CliRunner
@@ -12,6 +11,7 @@ from psqlgraph import ext
 from testcontainers import compose
 
 from plaster import cli
+from plaster.models import schemas
 from tests.integration import (
     create_versioned_nodes_tables,
     tear_down_graph,
@@ -41,8 +41,10 @@ def cli_runner() -> CliRunner:
 
 
 @pytest.fixture(scope="session")
-def test_dict() -> psqlgml.Dictionary:
-    return psqlgml.load(version="2.4.0")
+def test_dict(test_data_location) -> schemas.Dictionary:
+    return schemas.load_dictionary(
+        test_data_location / "gdc/2.4.0", version="2.4.0", name="dictionary"
+    )
 
 
 @pytest.fixture(scope="session")
@@ -57,7 +59,7 @@ def graph_classes(cli_runner: CliRunner, app_settings: str, tmpdir_factory) -> N
             "-p",
             "dictionary",
             "-o",
-            tmpdir / "test_module",
+            str(tmpdir / "test_module"),
         ],
     )
     assert result.exit_code == 0, {"stderr": result.stderr, "stdout": result.stdout}

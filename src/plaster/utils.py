@@ -1,9 +1,8 @@
-import psqlgml
+from collections.abc import Mapping
+from typing import Any
 
 
-def get_links(
-    schema: psqlgml.types.DictionarySchemaDict,
-) -> dict[str, psqlgml.types.Link]:
+def get_links(schema: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     """Given a schema, pull out all the ``links`` that this type can have an edge to.
 
     :returns: a ``dict`` of format ``{<name>: <link>}``
@@ -23,10 +22,7 @@ def get_class_name_from_id(_id: str) -> str:
     return "".join([a.capitalize() for a in _id.split("_")])
 
 
-def parse_edge(
-    subschema: psqlgml.types.DictionarySchemaDict,
-    link: psqlgml.types.Link,
-) -> str:
+def parse_edge(subschema: Mapping[str, Any], link: Mapping[str, Any]) -> str:
     """Parse an edge from the dictionary and create and Edge subclass.
 
     :returns: The outbound name of the edge
