@@ -18,15 +18,22 @@ logger: logging.Logger
     "-c",
     "--config-file",
     type=click.Path(exists=True),
-    default="plaster.toml",
-    help="Path to config file",
+    default=None,
+    help="Path to config file (defaults to plaster.toml in the current directory)",
 )
-def app(ctx: click.Context, config_file: str) -> None:
+def app(ctx: click.Context, config_file: str | None) -> None:
     """Entry script."""
     global logger
 
     # pass context
-    ctx.obj = config.load_config(config_file)
+    if config_file is not None:
+        ctx.obj = config.load_config(config_file)
+    elif os.path.isfile(config.DEFAULT_SETTINGS_FILE):
+        ctx.obj = config.load_config()
+    else:
+        # Commands that do not need a config file (echo, generate-no-profile) can still
+        # run; commands that do need one report a clear error.
+        ctx.obj = None
     logger = logging.getLogger(__name__)
 
 
@@ -49,8 +56,14 @@ def echo() -> None:
 )
 @click.pass_obj
 def generate(
-    cfg: config.PlasterConfig, profile: str, output_dir: str, schema_dir: str | None
+    cfg: config.PlasterConfig | None, profile: str, output_dir: str, schema_dir: str | None
 ) -> None:
+    if cfg is None:
+        raise click.UsageError(
+            f"Config file '{config.DEFAULT_SETTINGS_FILE}' not found. "
+            "Use '-c/--config-file' to specify a config file."
+        )
+
     profile_cfg = cfg.get_profile(profile)
     if not profile_cfg:
         raise ValueError(f"Unrecognized profile {profile} entered")
