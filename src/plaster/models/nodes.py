@@ -1,4 +1,5 @@
 import logging
+import re
 from collections import OrderedDict
 from collections.abc import Iterable, Mapping
 from typing import (
@@ -66,9 +67,20 @@ class PropertyTypeMeta(NamedTuple):
         return TYPE_MAPPING[_type]
 
 
+class EnumMemberMetadata(NamedTuple):
+    name: str
+    value: str
+
+
+class EnumMetadata(NamedTuple):
+    name: str
+    members: list[EnumMemberMetadata]
+
+
 class PropertyMeta(NamedTuple):
     name: str
     schema: dict[str, Any]
+    enum_class_name: str | None = None
 
     def type_metas(self) -> list[PropertyTypeMeta]:
         ty = []
@@ -87,6 +99,38 @@ class PropertyMeta(NamedTuple):
             if meta.enums:
                 f_enums |= set(meta.enums)
         return sorted(f_types), sorted(f_enums)
+
+    @property
+    def enum_type(self) -> EnumMetadata | None:
+        values = self.types[1]
+        if not values:
+            return None
+        used: set[str] = set()
+        members = [
+            EnumMemberMetadata(_unique_member_name(value, used), value) for value in values
+        ]
+        name = self.enum_class_name or _pascal_case(self.name)
+        return EnumMetadata(name, members)
+
+
+def _pascal_case(value: str) -> str:
+    name = "".join(part.capitalize() for part in re.findall(r"[A-Za-z0-9]+", value))
+    if not name or name[0].isdigit():
+        return f"Enum{name}"
+    return name
+
+
+def _unique_member_name(value: str, used: set[str]) -> str:
+    base = re.sub(r"[^A-Z0-9]+", "_", value.upper()).strip("_")
+    if not base or base[0].isdigit():
+        base = f"VALUE_{base}"
+    name = base
+    suffix = 2
+    while name in used:
+        name = f"{base}_{suffix}"
+        suffix += 1
+    used.add(name)
+    return name
 
 
 class LinkMetadata(NamedTuple):
@@ -133,13 +177,46 @@ class NodeMetadata(NamedTuple):
     def dictionary(self) -> dict[str, Any]:
         return {key: self.schema[key] for key in DICTIONARY_KEYS if key in self.schema}
 
-    @property
-    def properties(self) -> Iterable[PropertyMeta]:
+    def _property_metas(self) -> list[PropertyMeta]:
         logger.info(f"Reading schema for node: {self.class_name}")
+        # Class names live alongside imports and the node class at module scope.
+        used_class_names = {
+            self.class_name,
+            "Any",
+            "Dict",
+            "Iterable",
+            "List",
+            "Optional",
+            "Session",
+            "Tuple",
+            "Union",
+        }
+        result: list[PropertyMeta] = []
         for key, schema in self.schema["properties"].items():
             if key in EXCLUDED_PROPS or key in self.associations:
                 continue
-            yield PropertyMeta(key, schema)
+            meta = PropertyMeta(key, schema)
+            enum_name = None
+            if meta.types[1]:
+                base_name = _pascal_case(key)
+                enum_name = base_name
+                suffix = 2
+                while enum_name in used_class_names:
+                    enum_name = f"{base_name}_{suffix}"
+                    suffix += 1
+                used_class_names.add(enum_name)
+            result.append(PropertyMeta(key, schema, enum_name))
+        return result
+
+    @property
+    def properties(self) -> Iterable[PropertyMeta]:
+        return iter(self._property_metas())
+
+    @property
+    def enums(self) -> Iterable[EnumMetadata]:
+        return [
+            enum for meta in self._property_metas() if (enum := meta.enum_type) is not None
+        ]
 
     @property
     def backrefs_metadata(self) -> dict[str, BackRefMetadata]:
